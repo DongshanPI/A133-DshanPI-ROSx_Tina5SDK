@@ -1,0 +1,48 @@
+#!/bin/sh
+# /etc/init.d/S40init_eth
+
+start() {
+    echo "Starting Ethernet Init..."
+    
+    # 1. 检测 eth0 是否存在
+    # 使用 /sys/class/net/eth0 是最靠谱的检测方法
+    if [ -d "/sys/class/net/eth0" ]; then
+        echo "eth0 detected, bringing it up..."
+        
+        # 2. 启动网卡
+        ifconfig eth0 up
+        
+        # 3. (可选) 如果你需要自动获取IP，取消下面这行的注释
+        udhcpc -i eth0 -b &
+        
+        echo "eth0 is up."
+    else
+        echo "Error: eth0 device node not found!"
+        # 如果硬件初始化较慢，可以使用循环检测（可选，通常有线网卡不需要）
+    fi
+}
+
+stop() {
+    echo "Stopping Ethernet..."
+    ifconfig eth0 down
+}
+
+case "$1" in
+  start)
+    start
+    ;;
+  stop)
+    stop
+    ;;
+  restart|reload)
+    stop
+    start
+    ;;
+  *)
+    # 默认直接启动
+    start
+    exit 1
+    ;;
+esac
+
+exit 0
