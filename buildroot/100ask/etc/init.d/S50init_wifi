@@ -3,20 +3,26 @@
 
 start() {
     # 打印开始信息
-    echo "Starting AIC8800 WiFi Init..."
-    
+    echo "Starting AIC8800 WiFi & BT Init..."
+
     # 核心逻辑开始
     (
         # 定义路径
         MOD_PATH="/lib/modules/4.9.191"
         BSP_MOD="$MOD_PATH/aic8800_bsp.ko"
+        BTLPM_MOD="$MOD_PATH/aic8800_btlpm.ko"  # 新增：蓝牙功耗管理模块
         FDRV_MOD="$MOD_PATH/aic8800_fdrv.ko"
-        
+
         # 加载驱动
         [ -f "$BSP_MOD" ] && insmod $BSP_MOD
         sleep 0.2
-        [ -f "$FDRV_MOD" ] && insmod $FDRV_MOD
         
+        # 加载 BTLPM 模块
+        [ -f "$BTLPM_MOD" ] && insmod $BTLPM_MOD
+        sleep 0.1
+        
+        [ -f "$FDRV_MOD" ] && insmod $FDRV_MOD
+
         # 循环检测
         MAX_RETRIES=20
         COUNT=0
@@ -30,7 +36,7 @@ start() {
             COUNT=$((COUNT+1))
         done
         echo "AIC8800: Timeout waiting for wlan0"
-    ) &  
+    ) &
 }
 
 case "$1" in
@@ -39,7 +45,9 @@ case "$1" in
     ;;
   stop)
     ifconfig wlan0 down
+    # 卸载时按相反顺序进行
     rmmod aic8800_fdrv
+    rmmod aic8800_btlpm
     rmmod aic8800_bsp
     ;;
   *)

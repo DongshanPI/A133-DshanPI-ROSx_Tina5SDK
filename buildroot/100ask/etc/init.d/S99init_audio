@@ -1,0 +1,38 @@
+#!/bin/sh
+# /etc/init.d/S99init_audio
+
+start() {
+    echo "Initializing Audio Settings..."
+    
+    # 录音设置
+    amixer -c 0 cset numid=12 on
+    amixer -c 0 cset numid=13 on
+    
+    # 播放设置
+    amixer -c 0 cset numid=14 on
+    
+    echo "Audio initialization complete."
+}
+
+stop() {
+    echo "Stopping Audio..."
+    # 如果有关机禁声需求，可以在这里添加命令
+}
+
+case "$1" in
+  start)
+    start
+    ;;
+  stop)
+    stop
+    ;;
+  restart|reload)
+    start
+    ;;
+  *)
+    echo "Usage: $0 {start|stop|restart}"
+    exit 1
+    ;;
+esac
+
+exit 0
